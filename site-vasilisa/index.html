@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Василиса Отставнова | Уроки Фортепиано</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'piano-dark': '#2D2424',
+                        'piano-gold': '#A67B5B',
+                        'piano-bg': '#F5F0EB',
+                        'piano-accent': '#8C5E58',
+                    },
+                    boxShadow: {
+                        'gold-glow': '0 10px 40px -10px rgba(166, 123, 91, 0.5)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { font-family: 'Montserrat', sans-serif; background-color: #F5F0EB; color: #2D2424; overflow-x: hidden; }
+        h1, h2, h3, h4, .serif { font-family: 'Cormorant Garamond', serif; }
+        
+        /* Анимации */
+        .reveal-up, .reveal-left, .reveal-right, .reveal-zoom { opacity: 0; transition: all 1s cubic-bezier(0.5, 0, 0, 1); }
+        .reveal-up { transform: translateY(50px); }
+        .reveal-left { transform: translateX(-50px); }
+        .reveal-right { transform: translateX(50px); }
+        .reveal-zoom { transform: scale(0.9); }
+
+        .active.reveal-up { opacity: 1; transform: translateY(0); }
+        .active.reveal-left { opacity: 1; transform: translateX(0); }
+        .active.reveal-right { opacity: 1; transform: translateX(0); }
+        .active.reveal-zoom { opacity: 1; transform: scale(1); }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .floating { animation: float 6s ease-in-out infinite; }
+
+        .btn-alive { position: relative; overflow: hidden; transition: all 0.4s ease; }
+        .btn-alive:hover { transform: translateY(-4px); box-shadow: 0 15px 30px rgba(0,0,0,0.2); }
+        .btn-alive::after {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent); transition: 0.5s;
+        }
+        .btn-alive:hover::after { left: 100%; }
+
+        .hover-card { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); border: 1px solid transparent; }
+        .hover-card:hover { transform: translateY(-10px) scale(1.02); border-color: #A67B5B; box-shadow: 0 20px 40px -10px rgba(166, 123, 91, 0.3); }
+
+        .tab-btn { transition: all 0.3s; }
+        .tab-btn.active { background-color: #2D2424; color: #F5F0EB; transform: scale(1.05); }
+        .tab-btn:not(.active):hover { background-color: rgba(45, 36, 36, 0.1); }
+        .tab-btn { background-color: transparent; border: 2px solid #2D2424; color: #2D2424; }
+
+        .article-content { max-height: 400px; overflow: hidden; position: relative; transition: max-height 0.8s ease-in-out; }
+        .article-content.expanded { max-height: 15000px; }
+        .article-fade { position: absolute; bottom: 0; left: 0; width: 100%; height: 100px; background: linear-gradient(transparent, #ffffff); }
+        .article-content.expanded .article-fade { display: none; }
+
+        .carousel-container { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 20px; padding-bottom: 20px; -webkit-overflow-scrolling: touch; }
+        .carousel-item { flex: 0 0 85%; scroll-snap-align: center; }
+        @media (min-width: 768px) { .carousel-item { flex: 0 0 40%; } }
+        .carousel-container::-webkit-scrollbar { height: 6px; }
+        .carousel-container::-webkit-scrollbar-thumb { background: #A67B5B; border-radius: 4px; }
+
+        #lightbox { transition: opacity 0.3s ease; }
+        #lightbox.hidden { opacity: 0; pointer-events: none; }
+        #lightbox:not(.hidden) { opacity: 1; pointer-events: auto; }
+        
+        .prose h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; margin-top: 2em; margin-bottom: 0.8em; font-weight: 600; color: #2D2424; border-bottom: 1px solid #F5F0EB; padding-bottom: 5px; }
+        .prose ul { list-style-type: disc; padding-left: 1.5em; margin-bottom: 1em; }
+        .prose li { margin-bottom: 0.5em; }
+        .prose strong { color: #8C5E58; }
+        .prose p { margin-bottom: 1em; }
+
+        /* --- СЛАЙДЕР СТУДИИ (3:4 ФОРМАТ) --- */
+        .slider-wrapper { 
+            position: relative; 
+            width: 100%; 
+            max-width: 500px; 
+            aspect-ratio: 3/4; 
+            margin: 0 auto;
+            overflow: hidden; 
+            border-radius: 20px; 
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15); 
+        }
+        .slide-img { 
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; 
+            opacity: 0; transition: opacity 0.8s ease-in-out, transform 0.8s ease-in-out; 
+            transform: scale(1.1);
+        }
+        .slide-img.active { opacity: 1; transform: scale(1); }
+        
+        /* КНОПКИ СЛАЙДЕРА (ТЕМНЫЕ) */
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 60px;
+            height: 60px;
+            background-color: rgba(45, 36, 36, 0.7);
+            border-radius: 50%;
+            color: #F5F0EB;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255,255,255,0.1);
+            z-index: 50;
+            backdrop-filter: blur(4px);
+        }
+        .nav-btn:hover {
+            background-color: #A67B5B;
+            transform: translateY(-50%) scale(1.15);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        .nav-btn svg { width: 28px; height: 28px; }
+        .nav-prev { left: 10px; }
+        .nav-next { right: 10px; }
+        @media (min-width: 768px) {
+            .nav-prev { left: -30px; }
+            .nav-next { right: -30px; }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Навигация -->
+    <nav class="fixed w-full z-50 bg-[#F5F0EB]/90 backdrop-blur-lg py-4 shadow-sm border-b border-[#E5DCD3] transition-all duration-300">
+        <div class="container mx-auto px-6 flex justify-between items-center">
+            <a href="#" class="text-xl md:text-2xl serif font-bold tracking-widest text-piano-dark hover:text-piano-gold transition-colors duration-300">VASILISA.PIANO</a>
+            
+            <div class="hidden lg:flex space-x-6 text-xs uppercase font-medium tracking-wide">
+                <a href="#about" class="hover:text-piano-gold transition hover:scale-110 inline-block">Обо мне</a>
+                <a href="#mylife" class="hover:text-piano-gold transition hover:scale-110 inline-block">Моя Галерея</a>
+                <a href="#studio" class="hover:text-piano-gold transition hover:scale-110 inline-block">Студия</a>
+                <a href="#diplomas" class="hover:text-piano-gold transition hover:scale-110 inline-block">Дипломы</a>
+                <a href="#prices" class="hover:text-piano-gold transition hover:scale-110 inline-block">Стоимость</a>
+                <a href="#materials" class="hover:text-piano-gold transition text-piano-accent hover:scale-110 inline-block">Материалы</a>
+                <a href="#contacts" class="hover:text-piano-gold transition hover:scale-110 inline-block">Контакты</a>
+            </div>
+             <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="lg:hidden text-piano-dark">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </button>
+        </div>
+        <div id="mobile-menu" class="hidden lg:hidden bg-[#F5F0EB] border-t border-gray-200 p-4 absolute w-full text-center shadow-xl">
+            <a href="#about" class="block py-3 hover:text-piano-gold">Обо мне</a>
+            <a href="#mylife" class="block py-3 hover:text-piano-gold">Моя Галерея</a>
+            <a href="#studio" class="block py-3 hover:text-piano-gold">Студия</a>
+            <a href="#diplomas" class="block py-3 hover:text-piano-gold">Дипломы</a>
+            <a href="#prices" class="block py-3 hover:text-piano-gold">Стоимость</a>
+            <a href="#materials" class="block py-3 text-piano-accent font-bold">Полезные материалы</a>
+            <a href="#contacts" class="block py-3 hover:text-piano-gold">Контакты</a>
+        </div>
+    </nav>
+
+    <!-- ГЛАВНЫЙ ЭКРАН -->
+    <header class="relative h-screen flex items-center justify-center text-center px-4 overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <img src="header.jpg" class="w-full h-full object-cover brightness-50 scale-105" onerror="this.src='https://images.unsplash.com/photo-1552422535-c45813c61732?auto=format&fit=crop&w=1950&q=80'">
+        </div>
+        <div class="relative z-10 max-w-4xl text-[#F5F0EB]">
+            <p class="reveal-up text-sm md:text-base uppercase tracking-[0.4em] mb-6 text-piano-gold font-bold">Музыка • Искусство • Вдохновение</p>
+            <div class="reveal-up" style="transition-delay: 0.2s;">
+                <h1 class="text-5xl md:text-7xl lg:text-8xl mb-8 font-medium leading-none floating">Уроки фортепиано <br><i class="font-light">с душой</i></h1>
+            </div>
+            <p class="reveal-up text-lg md:text-xl mb-12 font-light text-gray-200 max-w-2xl mx-auto" style="transition-delay: 0.4s;">Раскройте свой талант. Обучение для взрослых и детей. <br>Онлайн по всему миру и в уютной студии.</p>
+            <div class="flex flex-col md:flex-row gap-4 justify-center reveal-up" style="transition-delay: 0.6s;">
+                <a href="#contacts" class="btn-alive px-10 py-4 bg-piano-accent rounded-full text-white uppercase tracking-widest font-semibold shadow-lg">Записаться</a>
+                <a href="#prices" class="btn-alive px-10 py-4 bg-transparent border border-white rounded-full text-white uppercase tracking-widest font-semibold hover:bg-white hover:text-piano-dark">Узнать цены</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ОБО МНЕ -->
+    <section id="about" class="py-24 bg-white overflow-hidden">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col lg:flex-row items-center gap-16">
+                <div class="lg:w-1/2 reveal-left">
+                    <div class="relative group">
+                        <div class="absolute -inset-4 border-2 border-piano-gold rounded-full opacity-50 hidden md:block group-hover:scale-105 transition duration-500"></div>
+                        <img src="vasilisa.jpg" class="rounded-[2rem] shadow-2xl w-full object-cover aspect-[3/4] group-hover:scale-[1.02] transition duration-500" onerror="this.src='https://images.unsplash.com/photo-1596300919357-77dbd158c7b8?auto=format&fit=crop&w=800&q=80'">
+                    </div>
+                </div>
+                <div class="lg:w-1/2 reveal-right">
+                    <h2 class="text-5xl serif mb-8 text-piano-dark">Привет, я Василиса</h2>
+                    <div class="space-y-6 text-gray-600 leading-relaxed text-lg">
+                        <p><span class="font-bold text-piano-accent">Профессиональный педагог и концертмейстер</span> с 6-летним стажем преподавания.</p>
+                        <ul class="space-y-3">
+                            <li class="flex items-start group"><span class="text-piano-gold mr-3 text-xl group-hover:rotate-12 transition">✦</span>Закончила музыкальную школу, колледж и ВУЗ с красным дипломом.</li>
+                            <li class="flex items-start group"><span class="text-piano-gold mr-3 text-xl group-hover:rotate-12 transition">✦</span>Концертирующая артистка и вокалистка (15+ лет на сцене).</li>
+                            <li class="flex items-start group"><span class="text-piano-gold mr-3 text-xl group-hover:rotate-12 transition">✦</span>Мои ученики — лауреаты международных конкурсов.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- МОЯ ГАЛЕРЕЯ (Жизнь) -->
+    <section id="mylife" class="py-24 bg-[#FDFBF7]">
+        <div class="container mx-auto px-6">
+            <h2 class="reveal-up text-4xl md:text-5xl serif text-center mb-6 text-piano-dark">Моя Галерея</h2>
+            <p class="reveal-up text-center text-gray-500 mb-12">Концерты, выступления и музыкальная жизнь</p>
+            <div id="life-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 reveal-zoom"></div>
+        </div>
+    </section>
+
+    <!-- СТУДИЯ (Слайдер 3:4) -->
+    <section id="studio" class="py-24 bg-white">
+        <div class="container mx-auto px-6">
+            <h2 class="reveal-up text-4xl md:text-5xl serif text-center mb-6 text-piano-dark">Моя студия</h2>
+            <p class="reveal-up text-center text-gray-500 mb-12" style="transition-delay: 0.1s;">Уютное пространство для творчества</p>
+            
+            <div class="max-w-4xl mx-auto reveal-zoom relative flex justify-center items-center">
+                <button onclick="prevSlide()" class="nav-btn nav-prev">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                </button>
+                <div id="studio-slider" class="slider-wrapper bg-[#FDFBF7]"></div>
+                <button onclick="nextSlide()" class="nav-btn nav-next">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                </button>
+            </div>
+            
+            <p class="text-center text-gray-400 mt-6 text-sm">Нажимайте на стрелочки для просмотра</p>
+        </div>
+    </section>
+
+    <!-- ДИПЛОМЫ -->
+    <section id="diplomas" class="py-24 bg-[#FDFBF7]">
+        <div class="container mx-auto px-6 text-center">
+            <h2 class="reveal-up text-4xl serif mb-12 text-piano-dark">Образование и Награды</h2>
+            <div id="diploma-grid" class="flex flex-wrap justify-center gap-6 reveal-up"></div>
+        </div>
+    </section>
+
+    <!-- СТОИМОСТЬ -->
+    <section id="prices" class="py-24 bg-white">
+        <div class="container mx-auto px-6">
+            <h2 class="reveal-up text-5xl serif text-center mb-6 text-piano-dark">Стоимость обучения</h2>
+            <p class="reveal-up text-center text-gray-500 mb-12">Выберите удобный формат занятий</p>
+            
+            <div class="flex justify-center gap-4 mb-16 reveal-zoom">
+                <button onclick="switchTab('studio')" id="btn-studio" class="tab-btn active btn-alive px-8 py-3 rounded-full uppercase tracking-wider font-semibold text-sm">В Студии</button>
+                <button onclick="switchTab('online')" id="btn-online" class="tab-btn btn-alive px-8 py-3 rounded-full uppercase tracking-wider font-semibold text-sm">Онлайн</button>
+            </div>
+            
+            <div id="studio-prices" class="grid md:grid-cols-3 gap-8 reveal-up">
+                <div class="bg-[#FDFBF7] p-8 rounded-2xl shadow-lg border-t-4 border-piano-gold hover-card">
+                    <h3 class="text-2xl serif mb-2">30 Минут</h3>
+                    <ul class="space-y-3 text-sm mb-8 mt-6"><li class="flex justify-between border-b pb-2"><span>Пробное:</span> <b>600₽</b></li><li class="flex justify-between border-b pb-2"><span>Разовое:</span> <b>800₽</b></li><li class="flex justify-between"><span>Абонемент (4):</span> <b>3000₽</b></li><li class="flex justify-between"><span>Абонемент (8):</span> <b>4800₽</b></li></ul>
+                    <a href="#contacts" class="block text-center py-3 bg-gray-100 rounded-lg hover:bg-piano-gold hover:text-white transition">Записаться</a>
+                </div>
+                <div class="bg-[#FDFBF7] p-8 rounded-2xl shadow-xl transform md:-translate-y-4 border-t-4 border-piano-accent relative hover-card">
+                    <div class="absolute top-0 right-0 bg-piano-accent text-white text-xs px-3 py-1 rounded-bl-lg uppercase font-bold">Популярное</div>
+                    <h3 class="text-3xl serif mb-2">40 Минут</h3>
+                    <ul class="space-y-3 text-sm mb-8 mt-6"><li class="flex justify-between border-b pb-2"><span>Пробное:</span> <b class="text-piano-accent">БЕСПЛАТНО</b></li><li class="flex justify-between border-b pb-2"><span>Разовое:</span> <b>1200₽</b></li><li class="flex justify-between"><span>Абонемент (4):</span> <b>4000₽</b></li><li class="flex justify-between"><span>Абонемент (8):</span> <b>6000₽</b></li></ul>
+                    <a href="#contacts" class="block text-center py-3 bg-piano-dark text-white rounded-lg hover:opacity-90 transition">Записаться</a>
+                </div>
+                <div class="bg-[#FDFBF7] p-8 rounded-2xl shadow-lg border-t-4 border-piano-gold hover-card">
+                    <h3 class="text-2xl serif mb-2">60 Минут</h3>
+                    <ul class="space-y-3 text-sm mb-8 mt-6"><li class="flex justify-between border-b pb-2"><span>Пробное:</span> <b>1200₽</b></li><li class="flex justify-between border-b pb-2"><span>Разовое:</span> <b>1400₽</b></li><li class="flex justify-between"><span>Абонемент (4):</span> <b>5400₽</b></li><li class="flex justify-between"><span>Абонемент (8):</span> <b>9200₽</b></li></ul>
+                    <a href="#contacts" class="block text-center py-3 bg-gray-100 rounded-lg hover:bg-piano-gold hover:text-white transition">Записаться</a>
+                </div>
+            </div>
+            
+            <div id="online-prices" class="hidden grid md:grid-cols-3 gap-8 reveal-up">
+                <div class="bg-[#FDFBF7] p-8 rounded-2xl shadow-lg border-t-4 border-blue-200 hover-card">
+                    <h3 class="text-2xl serif mb-2">30 Минут</h3>
+                    <ul class="space-y-3 text-sm mb-8 mt-6"><li class="flex justify-between border-b pb-2"><span>Пробное:</span> <b class="text-piano-accent">БЕСПЛАТНО</b></li><li class="flex justify-between"><span>Только старт</span></li></ul>
+                    <a href="#contacts" class="block text-center py-3 bg-gray-100 rounded-lg hover:bg-piano-gold hover:text-white transition">Записаться</a>
+                </div>
+                <div class="bg-[#FDFBF7] p-8 rounded-2xl shadow-xl transform md:-translate-y-4 border-t-4 border-blue-300 relative hover-card">
+                    <h3 class="text-3xl serif mb-2">40 Минут</h3>
+                    <ul class="space-y-3 text-sm mb-8 mt-6"><li class="flex justify-between border-b pb-2"><span>Пробное:</span> <b>1000₽</b></li><li class="flex justify-between border-b pb-2"><span>Разовое:</span> <b>1200₽</b></li><li class="flex justify-between"><span>Абонемент (4):</span> <b>4600₽</b></li><li class="flex justify-between"><span>Абонемент (8):</span> <b>8800₽</b></li></ul>
+                    <a href="#contacts" class="block text-center py-3 bg-piano-dark text-white rounded-lg hover:opacity-90 transition">Записаться</a>
+                </div>
+                <div class="bg-[#FDFBF7] p-8 rounded-2xl shadow-lg border-t-4 border-blue-200 hover-card">
+                    <h3 class="text-2xl serif mb-2">60 Минут</h3>
+                    <ul class="space-y-3 text-sm mb-8 mt-6"><li class="flex justify-between border-b pb-2"><span>Пробное:</span> <b>1400₽</b></li><li class="flex justify-between border-b pb-2"><span>Разовое:</span> <b>1600₽</b></li><li class="flex justify-between"><span>Абонемент (4):</span> <b>6200₽</b></li><li class="flex justify-between"><span>Абонемент (8):</span> <b>11800₽</b></li></ul>
+                    <a href="#contacts" class="block text-center py-3 bg-gray-100 rounded-lg hover:bg-piano-gold hover:text-white transition">Записаться</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-12 bg-white">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 reveal-zoom">
+                <img src="gallery1.jpg" class="w-full h-80 object-cover rounded-lg shadow-md hover-card" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?w=600'">
+                <img src="gallery2.jpg" class="w-full h-80 object-cover rounded-lg shadow-md hover-card" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1514117445516-2ecfc9c4ec90?w=600'">
+                <img src="gallery3.jpg" class="w-full h-80 object-cover rounded-lg shadow-md hover-card" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1598653222000-6b7b7a552625?w=600'">
+            </div>
+        </div>
+    </section>
+
+    <!-- ПОЛЕЗНЫЕ МАТЕРИАЛЫ -->
+    <section id="materials" class="pt-24 pb-12 bg-[#FDFBF7]">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 reveal-up"><h2 class="text-5xl serif text-piano-dark mb-4">Полезные материалы</h2><div class="w-24 h-1 bg-piano-gold mx-auto"></div></div>
+            <div class="max-w-4xl mx-auto mb-20 reveal-zoom">
+                <div class="bg-white p-8 md:p-12 rounded-3xl shadow-lg border border-[#E5DCD3] hover-card">
+                    <h3 class="text-3xl serif text-center mb-8 text-piano-accent">Как выбрать инструмент?</h3>
+                    <div id="article-box" class="article-content text-gray-700 leading-relaxed prose">
+                        <h3 class="mt-0">Краткий чек-лист</h3>
+                        <p>Если у вас нет времени читать полностью, запомните ключевые моменты при выборе электронного пианино:</p>
+                        <ul><li><strong>Количество клавиш:</strong> Рекомендуется 88 клавиш.</li><li><strong>Полифония:</strong> Лучше от 120.</li><li><strong>Клавиатура:</strong> Взвешенная (молоточковая).</li><li><strong>Чувствительность:</strong> Минимум 3 уровня.</li></ul>
+                        <h3>Популярные модели</h3><ul><li><strong>Casio CDP-110:</strong> один из самых доступных.</li><li><strong>Roland FP-30:</strong> профессиональный.</li><li><strong>Kawai ES-120:</strong> тяжелые клавиши.</li><li><strong>Casio Privia PX-S1100:</strong> компактная и стильная.</li></ul>
+                        <h3>Виды фортепиано</h3><div class="my-8"><img src="piano_types.jpg" class="w-full rounded-lg shadow-md hover:scale-[1.02] transition" onerror="this.style.display='none'"></div>
+                        <h3>Цифровое пианино или Синтезатор?</h3><p>Для обучения нужно <strong>цифровое пианино</strong> с тяжелыми клавишами. Синтезаторы имеют легкие клавиши.</p>
+                        <h3>Характеристики</h3><p>Выбирайте взвешенную механику и 88 клавиш. Полифония от 64, лучше 128.</p>
+                        <h3>Педали и Динамики</h3><p>Нужна минимум одна сустейн-педаль. Динамики от 2x10 Вт.</p>
+                        <h3>Рекомендуемые бренды</h3><p>Roland, Yamaha, Casio, Kawai, Korg.</p>
+                        <h3>Советы</h3><p>Смотрите обзоры и пробуйте инструмент в магазине.</p>
+                        <div class="article-fade" id="article-fade"></div>
+                    </div>
+                    <button onclick="toggleArticle()" id="read-more-btn" class="w-full mt-6 py-3 border border-piano-gold text-piano-dark font-semibold rounded-full hover:bg-piano-gold hover:text-white transition uppercase tracking-wider text-sm">Читать полностью</button>
+                </div>
+            </div>
+            <div class="reveal-right"><h3 class="text-3xl serif text-center mb-8 text-piano-accent">Музыкальные эпохи</h3><p class="text-center text-gray-400 mb-6 text-sm">Листайте вправо →</p><div id="eras-carousel" class="carousel-container"></div></div>
+        </div>
+    </section>
+
+    <section id="contacts" class="py-24 bg-piano-dark text-[#F5F0EB]">
+        <div class="container mx-auto px-6 text-center">
+            <h2 class="reveal-up text-5xl serif mb-6">Начните свой путь в музыке</h2>
+            <p class="reveal-up text-gray-400 mb-12 text-lg">Оставьте заявку, и мы подберем удобное время.</p>
+            <div class="flex flex-col md:flex-row justify-center items-center gap-6 mb-16 reveal-up">
+                <a href="https://wa.me/79293309608?text=Здравствуйте,%20пишу%20вам%20с%20вашего%20сайта,%20хочу%20записаться%20на%20урок" target="_blank" class="btn-alive bg-[#25D366] text-white px-8 py-4 rounded-full font-bold flex items-center gap-3 w-full md:w-auto justify-center shadow-lg"><svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg><span>Написать в WhatsApp</span></a>
+                <a href="https://t.me/vnotsta" target="_blank" class="btn-alive bg-[#0088cc] text-white px-8 py-4 rounded-full font-bold flex items-center gap-3 w-full md:w-auto justify-center shadow-lg"><svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M20.665 3.717l-17.73 6.837c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42l10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701l0 0l-.362 4.63c.532 0 .766-.242 1.065-.53l2.549-2.48l5.298 3.91c.977.537 1.683.262 1.93-1.165l3.49-16.45c.36-1.425-.546-2.07-1.483-1.72z"/></svg><span>Написать в Telegram</span></a>
+            </div>
+            <div class="flex justify-center gap-8 mb-8 reveal-up">
+                <a href="https://www.instagram.com/otstavnova_vi?igsh=Y3Y1eW1vcjZhanB2&utm_source=qr" target="_blank" class="flex items-center gap-2 hover:text-piano-gold transition text-lg font-medium hover:scale-110"><svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor"><path d="M7.8,2H16.2C19.4,2 22,4.6 22,7.8V16.2A5.8,5.8 0 0,1 16.2,22H7.8C4.6,22 2,19.4 2,16.2V7.8A5.8,5.8 0 0,1 7.8,2M7.6,4A3.6,3.6 0 0,0 4,7.6V16.4C4,18.39 5.61,20 7.6,20H16.4A3.6,3.6 0 0,0 20,16.4V7.6C20,5.61 18.39,4 16.4,4H7.6M17.25,5.5A1.25,1.25 0 0,1 18.5,6.75A1.25,1.25 0 0,1 17.25,8A1.25,1.25 0 0,1 16,6.75A1.25,1.25 0 0,1 17.25,5.5M12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9Z" /></svg>Instagram</a>
+                <a href="https://vk.ru/nfdcbhb" target="_blank" class="flex items-center gap-2 hover:text-piano-gold transition text-lg font-medium hover:scale-110"><svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor"><path d="M13.162 18.994c.609 0 1.016-.252 1.016-.599 0-1.018 1.911-3.185 3.393-3.185.646 0 1.135.323 1.18.948h2.62c.19-.893-.414-1.733-1.077-2.321-.775-.706-1.785-1.503-2.613-2.062-1.353-.902-1.854-1.558-1.854-2.583 0-2.864 3.737-5.26 3.737-7.822 0-.39-.101-.689-.646-.689h-2.31c-.694 0-.96.347-1.123.715-.89 1.996-2.28 4.25-3.085 4.25-.19 0-.44-.22-.44-.829V1.38c0-.756-.226-1.199-1.217-1.199H8.46c-.521 0-.829.406-.829.774 0 .441.655.549.655 1.78v4.368c0 .644-.218.756-.425.756-.902 0-3.093-3.32-4.008-6.104-.158-.452-.45-.664-1.042-.664H.576C.173 1.111 0 1.298 0 1.575c0 1.393 1.802 6.644 6.727 11.536 3.284 3.26 7.152 3.006 7.152 3.006v1.944c0 .347-.285.599-.717.933z"/></svg>ВКонтакте</a>
+            </div>
+            <p class="text-sm text-gray-500">Василиса Отставнова © 2023</p>
+        </div>
+    </section>
+
+    <div id="lightbox" class="hidden fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-4 cursor-pointer" onclick="closeLightbox()">
+        <img id="lightbox-img" class="max-w-full max-h-[90vh] rounded shadow-2xl transition-transform duration-300 transform scale-95" src="">
+        <button class="absolute top-4 right-4 text-white text-4xl">&times;</button>
+    </div>
+
+    <script>
+        // Функция переключения видимости
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal-up, .reveal-left, .reveal-right, .reveal-zoom");
+            for (var i = 0; i < reveals.length; i++) {
+                // Если JS сработал, делаем видимым сразу, не ждем скролла, если он уже в зоне
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                if (elementTop < windowHeight + 100) { // +100 для гарантии
+                    reveals[i].classList.add("active");
+                }
+            }
+        }
+
+        // Базовые функции
+        function switchTab(type) {
+            const studioBtn = document.getElementById('btn-studio'); const onlineBtn = document.getElementById('btn-online');
+            const studioPrices = document.getElementById('studio-prices'); const onlinePrices = document.getElementById('online-prices');
+            if (type === 'studio') {
+                studioBtn.classList.add('active'); onlineBtn.classList.remove('active');
+                studioPrices.classList.remove('hidden'); onlinePrices.classList.add('hidden');
+                studioPrices.classList.add('grid'); onlinePrices.classList.remove('grid');
+            } else {
+                onlineBtn.classList.add('active'); studioBtn.classList.remove('active');
+                onlinePrices.classList.remove('hidden'); studioPrices.classList.add('hidden');
+                onlinePrices.classList.add('grid'); studioPrices.classList.remove('grid');
+            }
+        }
+        function toggleArticle() {
+            const content = document.getElementById('article-box'); const btn = document.getElementById('read-more-btn');
+            content.classList.toggle('expanded');
+            if (content.classList.contains('expanded')) { btn.textContent = 'Свернуть'; } 
+            else { btn.textContent = 'Читать полностью'; document.getElementById('materials').scrollIntoView({behavior: 'smooth'}); }
+        }
+        function openLightbox(src) {
+            const lightbox = document.getElementById('lightbox'); const img = document.getElementById('lightbox-img');
+            img.src = src; lightbox.classList.remove('hidden'); setTimeout(() => img.classList.remove('scale-95'), 50);
+        }
+        function closeLightbox() { document.getElementById('lightbox').classList.add('hidden'); document.getElementById('lightbox-img').classList.add('scale-95'); }
+
+        // Загрузка картинок (ПРОСТАЯ И НАДЕЖНАЯ)
+        function loadImages(containerId, prefix, maxCount, styleClass, isClickable = false) {
+            const container = document.getElementById(containerId);
+            for (let i = 1; i <= maxCount; i++) {
+                const img = document.createElement('img');
+                img.src = `${prefix}${i}.jpg`; // ТОЛЬКО JPG
+                img.className = styleClass; 
+                img.loading = "lazy";
+                
+                if (isClickable) img.onclick = () => openLightbox(img.src);
+                
+                // Если картинки нет - удаляем тег, чтобы не было ошибки
+                img.onerror = function() { this.remove(); };
+                
+                container.appendChild(img);
+            }
+        }
+
+        // Слайдер Студии
+        let currentSlide = 0;
+        let slides = [];
+        function initStudioSlider() {
+            const sliderWrapper = document.getElementById('studio-slider');
+            for (let i = 1; i <= 100; i++) {
+                const img = document.createElement('img');
+                img.src = `s${i}.jpg`; 
+                img.className = 'slide-img'; 
+                img.loading = "lazy";
+                
+                img.onload = function() {
+                    sliderWrapper.appendChild(img); slides.push(img);
+                    if (slides.length === 1) img.classList.add('active');
+                };
+                img.onerror = function() { this.remove(); }; // Просто удаляем, если не нашли
+            }
+        }
+        function showSlide(index) {
+            if (slides.length === 0) return;
+            slides.forEach(slide => slide.classList.remove('active'));
+            if (index >= slides.length) currentSlide = 0;
+            else if (index < 0) currentSlide = slides.length - 1;
+            else currentSlide = index;
+            slides[currentSlide].classList.add('active');
+        }
+        function nextSlide() { showSlide(currentSlide + 1); }
+        function prevSlide() { showSlide(currentSlide - 1); }
+
+        // ЗАПУСК ВСЕГО
+        // Сначала запускаем reveal, чтобы текст появился СРАЗУ
+        reveal();
+        window.addEventListener("scroll", reveal);
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Загружаем картинки
+            loadImages('eras-carousel', 'k', 100, 'carousel-item h-64 md:h-96 object-contain bg-[#3a3030] rounded-lg shadow-sm border border-gray-700 snap-center hover:scale-[1.02] transition');
+            loadImages('life-grid', 'life', 100, 'w-full h-64 md:h-80 object-cover rounded-xl shadow-md hover-card zoom-card', true);
+            loadImages('diploma-grid', 'd', 100, 'hover-card w-32 h-44 md:w-48 md:h-64 object-cover border-4 border-white shadow-md bg-white zoom-card', true);
+            initStudioSlider();
+            
+            // Еще раз reveal после загрузки DOM для гарантии
+            setTimeout(reveal, 100);
+        });
+    </script>
+</body>
+</html>
